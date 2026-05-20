@@ -1,7 +1,7 @@
 # rename it to .env
 
 # token from @botfather
-BOT_TOKEN=" "
+BOT_TOKEN=
 
 # your id
-OWNER_ID=" "
+OWNER_ID=
