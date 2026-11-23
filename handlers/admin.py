@@ -68,14 +68,12 @@ async def cmd_start_adm(message: Message, bot: Bot):
         "• /start - Это меню\n"
         "• /specperms - Показать права SPEC или права конкретного пользователя\n"
         "• /setspecperm - Установить право SPEC для пользователя\n"
-        "• /self - Отправить сообщение самому себе и другим администраторам\n"
         "</blockquote>"
     )
 
     start_adm_kb = InlineKeyboardMarkup(inline_keyboard=[
         [
-            InlineKeyboardButton(text="👥 Юзеры", callback_data="ap_users"),
-            InlineKeyboardButton(text="мяу", callback_data="ap_meow")
+            InlineKeyboardButton(text="Забаненые", callback_data="ap:banned"),
         ]
     ])
     try:
@@ -135,15 +133,6 @@ async def cmd_unban_user(message: Message):
         await message.answer(f"<tg-emoji emoji-id=5357465415310124060>👍</tg-emoji> Пользователь <code>{user_id}</code> разбанен.", parse_mode="HTML")
     except (IndexError, ValueError):
         await message.answer("<tg-emoji emoji-id=5271803452232600184>😈</tg-emoji> Ошибка. Пример: <code>/unban 123456789</code>", parse_mode="HTML")
-
-@admin_router.message(Command("self"), F.chat.id.in_(ADMIN_IDS))
-async def self_message(message: Message, bot: Bot, state: FSMContext):
-    """
-    Отправка соо самому себе и спектатору
-    я хз зачем если честно
-    """
-    await state.set_state(SelfMessage.waiting_message)
-    await message.answer("Мяу мяу?")
 
 @admin_router.message(SelfMessage.waiting_message, F.chat.id.in_(ADMIN_IDS))
 async def self_process_answer(message: Message, bot: Bot, state: FSMContext):
@@ -213,25 +202,18 @@ async def callback_ban_button(callback: CallbackQuery, bot: Bot):
     await callback.answer("Готово", show_alert=False)
     await bot.send_message(user_id, "<tg-emoji emoji-id=5922712343011135025>🚫</tg-emoji> Вы были заблокированы администратором и не можете больше использовать бота.", parse_mode="HTML")
 
-@admin_router.callback_query(F.data.startswith('ap_'))
+@admin_router.callback_query(F.data.startswith('ap:'))
 async def admin_panel_callbacks(callback: CallbackQuery, bot: Bot):
-    if callback.data == "ap_users":
-        total_users = db.get_total_users()
-        banned_users = db.get_banned()
-        text = (
-            f"[BETA] 👥 <b>Пользователи бота</b>\n\n"
-            #f"• Всего пользователей: <code>{total_users}</code>\n"
-            f"• Заблокировано пользователей: <code>{banned_users}</code> / <code>{len(db.get_banned()) if db.get_banned() else 0}</code>"
-        )
+    if callback.data == "ap:":
+        banned = db.get_banned() or []
+        ids = ", ".join(map(str, banned))
+        text = f"• Заблокировано пользователей: <code>{ids}</code> / <code>{len(banned}</code>"
         kb_ap_return = InlineKeyboardMarkup(inline_keyboard=[
             [
-                InlineKeyboardButton(text="↩️ Назад", callback_data="ap_start")
+                InlineKeyboardButton(text="↩️ Назад", callback_data="ap:start")
             ]
         ])
         await callback.message.edit_text(text, parse_mode="HTML", reply_markup=kb_ap_return)
-        await callback.answer()
-    elif callback.data == "ap_meow":
-        await callback.message.edit_text("мяу", reply_markup=None)
         await callback.answer()
 
 
