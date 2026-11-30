@@ -9,7 +9,7 @@ import asyncio
 load_dotenv()
 
 OWNER_ID = int(os.getenv("OWNER_ID"))
-ADMIN_IDS = [spec['user_id'] for spec in db.get_all_specs()] + [OWNER_ID]
+ADMIN_IDS = [spec['uid'] for spec in db.get_all_specs()] + [OWNER_ID]
 
 user_router = Router()
 
@@ -29,23 +29,23 @@ async def meow(message: Message):
 
 @user_router.message(F.chat.id.not_in(ADMIN_IDS))
 async def handle_user_message(message: Message, bot: Bot):
-    user_id = message.from_user.id
+    uid = message.from_user.id
 
-    if db.is_banned(user_id):
+    if db.is_banned(uid):
         await message.answer("<tg-emoji emoji-id=5922712343011135025>🚫</tg-emoji> Вы заблокированы администратором.", parse_mode="HTML")
         return
 
     username = f"@{message.from_user.username}" if message.from_user.username else "None"
     info_text = (
         "<tg-emoji emoji-id=5890741826230423364>💬</tg-emoji> <b>Новое сообщение!</b>\n\n"
-        f"<tg-emoji emoji-id=5994809115740737538>🐱</tg-emoji> От: <a href='tg://user?id={user_id}'>{message.from_user.full_name}</a>\n"
-        f"[{username} / <code>{user_id}</code>]"
+        f"<tg-emoji emoji-id=5994809115740737538>🐱</tg-emoji> От: <a href='tg://user?id={uid}'>{message.from_user.full_name}</a>\n"
+        f"[{username} / <code>{uid}</code>]"
     )
 
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
         [
-            InlineKeyboardButton(text="Ответить", callback_data=f"answer_{user_id}", icon_custom_emoji_id="5879841310902324730", style="primary"),
-            InlineKeyboardButton(text="Бан", callback_data=f"ban_{user_id}", icon_custom_emoji_id="5922712343011135025", style="danger")
+            InlineKeyboardButton(text="Ответить", callback_data=f"answer_{uid}", icon_custom_emoji_id="5879841310902324730", style="primary"),
+            InlineKeyboardButton(text="Бан", callback_data=f"ban_{uid}", icon_custom_emoji_id="5922712343011135025", style="danger")
         ]
     ])
 
