@@ -5,15 +5,15 @@ import os
 from database import init_db
 init_db()
 print("База данных подключена.")
-from handlers.user import user_router
-from handlers.admin import admin_router
+from handlers_.user import user_router
+from handlers_.admin import adm_router
 
 async def main():
     load_dotenv()
     bot = Bot(token=os.getenv("BOT_TOKEN"))
     dp = Dispatcher()
 
-    dp.include_router(admin_router)
+    dp.include_router(adm_router)
     dp.include_router(user_router)
 
     await bot.delete_webhook(drop_pending_updates=True)

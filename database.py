@@ -1,5 +1,10 @@
 import sqlite3
+from aiogram import Bot
+from dotenv import load_dotenv
+from os import getenv
 
+load_dotenv()
+CHAT_ID = getenv("CHAT_ID")
 DB_NAME = 'bot_database.db'
 
 def get_db_conn():
@@ -10,6 +15,12 @@ def init_db():
     """Создает таблицы, если их нет"""
     with get_db_conn() as conn:
         cursor = conn.cursor()
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS users (
+                uid INTEGER PRIMARY KEY,
+                topic_id INTEGER
+            )
+        ''')
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS banned_users (
                 uid INTEGER PRIMARY KEY
@@ -25,7 +36,35 @@ def init_db():
         ''')
         conn.commit()
 
-def add_ban(user_id: int):
+async def user_add(uid: int, uname: str, bot: Bot) -> tuple[bool, int]: # {'new(?)':true,'topic_id':int}
+    with get_db_conn() as conn:
+        cursor = conn.cursor()
+        cursor.execute('SELECT 1 FROM users WHERE uid = ? LIMIT 1', (uid,))
+        row = cursor.fetchone()
+        if row:
+            return False, row[0]
+        
+    topic = await bot.create_forum_topic(chat_id=CHAT_ID, name=uname)
+    with get_db_conn() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            'INSERT OR IGNORE INTO users (uid, topic_id) VALUES (?, ?)',
+            (uid, topic.message_thread_id)
+        )
+        conn.commit()
+        if cursor.rowcount == 0:
+            cursor.execute('SELECT topic_id FROM users WHERE uid = ?', (uid,))
+            return False, cursor.fetchone()[0]
+    return True, topic.message_thread_id
+
+def topic_info(topic_id: int) -> int: # {'uid':int}
+    with get_db_conn() as conn:
+        cursor = conn.cursor()
+        cursor.execute('SELECT uid FROM users WHERE topic_id = ?', (topic_id,))
+        row = cursor.fetchone()
+        return row[0] if row else None 
+
+def add_ban(uid: int):
     """Добавляет пользователя в бан"""
     with get_db_conn() as conn:
         cursor = conn.cursor()
