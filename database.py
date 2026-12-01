@@ -39,7 +39,7 @@ def init_db():
 async def user_add(uid: int, uname: str, bot: Bot) -> tuple[bool, int]: # {'new(?)':true,'topic_id':int}
     with get_db_conn() as conn:
         cursor = conn.cursor()
-        cursor.execute('SELECT 1 FROM users WHERE uid = ? LIMIT 1', (uid,))
+        cursor.execute('SELECT topic_id FROM users WHERE uid = ? LIMIT 1', (uid,))
         row = cursor.fetchone()
         if row:
             return False, row[0]

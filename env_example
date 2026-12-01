@@ -5,3 +5,6 @@ BOT_TOKEN=" "
 
 # your id
 OWNER_ID=" "
+
+# group chat id where to send messages
+CHAT_ID=" "

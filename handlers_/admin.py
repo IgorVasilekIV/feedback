@@ -9,9 +9,7 @@ adm_router = Router()
 chat_id = int(getenv("CHAT_ID"))
 OWNER_ID = int(getenv("OWNER_ID"))
 
-@adm_router.message(F.chat.id == chat_id)
-@adm_router.message(IsChatAdmin())
-@adm_router.message(~F.from_user.is_bot)
+@adm_router.message(F.chat.id == chat_id, IsChatAdmin(), ~F.from_user.is_bot)
 async def adm_reply(message: Message, bot: Bot):
     thread_id = message.message_thread_id
     if not thread_id or thread_id == 1:
