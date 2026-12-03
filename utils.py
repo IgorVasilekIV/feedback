@@ -1,8 +1,18 @@
 from aiogram.filters import BaseFilter
 from aiogram import Bot
 from aiogram.types import Message
+from config import OWNER_ID, CHAT_ID
 
-class IsChatAdmin(BaseFilter):
+async def is_staff(bot: Bot, user_id: int) -> bool:
+    if user_id == OWNER_ID:
+        return True
+    try:
+        member = await bot.get_chat_member(CHAT_ID, user_id)
+    except TelegramBadRequest:
+        return False
+    return member.status in ("administrator", "creator")
+
+
+class IsStaff(BaseFilter):
     async def __call__(self, message: Message, bot: Bot) -> bool:
-        member = await bot.get_chat_member(message.chat.id, message.from_user.id)
-        return member.status in ("administrator", "creator")
+        return await is_staff(bot, message.from_user.id)
