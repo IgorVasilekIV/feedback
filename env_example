@@ -7,4 +7,4 @@ BOT_TOKEN=" "
 OWNER_ID=" "
 
 # group chat id where to send messages
-CHAT_ID=" "
+CHAT_ID="-100..."
