@@ -37,6 +37,9 @@ async def cmd_start(message: Message, bot: Bot):
 
 @user_router.message()
 async def user_msg(message: Message, bot: Bot):
+    if db.is_banned(message.from_user.id):
+        await message.answer("<tg-emoji emoji-id=5922712343011135025>🚫</tg-emoji> Доступ запрещён", parse_mode="HTML")
+        return
     _, topic_id = await db.user_add(
         message.from_user.id,
         message.from_user.username or html_escape(message.from_user.full_name),
