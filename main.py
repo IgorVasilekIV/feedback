@@ -5,8 +5,8 @@ import os
 from database import init_db
 init_db()
 print("База данных подключена.")
-from handlers_.user import user_router
-from handlers_.admin import adm_router
+from handlers.user import user_router
+from handlers.admin import adm_router
 
 async def main():
     load_dotenv()
