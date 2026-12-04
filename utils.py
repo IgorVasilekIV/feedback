@@ -1,6 +1,7 @@
 from aiogram.filters import BaseFilter
 from aiogram import Bot
 from aiogram.types import Message
+from html import escape
 from config import OWNER_ID, CHAT_ID
 
 async def is_staff(bot: Bot, user_id: int) -> bool:
@@ -11,6 +12,9 @@ async def is_staff(bot: Bot, user_id: int) -> bool:
     except TelegramBadRequest:
         return False
     return member.status in ("administrator", "creator")
+
+def html_escape(text: str) -> str:
+    return escape(text, quote=True).replace("\n", "\\n").replace("\r", "\\r")
 
 
 class IsStaff(BaseFilter):

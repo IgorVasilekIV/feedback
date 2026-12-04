@@ -3,6 +3,7 @@ from aiogram.filters import Command
 from aiogram.types import Message
 from aiogram.enums import ChatType
 import database as db
+from utils import html_escape
 from dotenv import load_dotenv; from os import getenv
 
 
@@ -24,7 +25,7 @@ async def cmd_start(message: Message, bot: Bot):
                 chat_id=chat_id,
                 text=(
                     "<tg-emoji emoji-id=5994809115740737538>🐱</tg-emoji> "
-                    f"<a href='tg://openmessage?user_id={message.from_user.id}'>{message.from_user.full_name}</a>\n"
+                    f"<a href='tg://openmessage?user_id={message.from_user.id}'>{html_escape(message.from_user.full_name)}</a>\n"
                     f"[@{message.from_user.username}] / <code>{message.from_user.id}</code>"
                 ),
                 parse_mode="HTML",
@@ -38,7 +39,7 @@ async def cmd_start(message: Message, bot: Bot):
 async def user_msg(message: Message, bot: Bot):
     _, topic_id = await db.user_add(
         message.from_user.id,
-        message.from_user.username or message.from_user.full_name,
+        message.from_user.username or html_escape(message.from_user.full_name),
         bot,
     )
     await message.send_copy(chat_id=chat_id, message_thread_id=topic_id)
