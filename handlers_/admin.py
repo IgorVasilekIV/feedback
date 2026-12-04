@@ -43,6 +43,32 @@ async def adm_ban(message: Message, bot: Bot, cmd: CommandObject):
     except TelegramBadRequest:
         pass
 
+@adm_router.message(
+    Command("unban"),
+    IsStaff(),
+    (F.chat.type == ChatType.PRIVATE) | (F.chat.id == CHAT_ID),
+    ~F.from_user.is_bot
+)
+async def adm_unban(message: Message, bot: Bot, cmd: CommandObject):
+    uid = None
+    if cmd.args:
+        try:
+            uid = int(cmd.args.strip())
+        except ValueError:
+            await message.reply("<tg-emoji emoji-id='6030347423199531951'>☝️</tg-emoji> Вы должны указать айди кого разбанить, или написать в нужный топик\n\n<code>/unban 12345678</code>", parse_mode='HTML')
+            return
+    elif message.chat.id == CHAT_ID:
+         thread_id = message.message_thread_id
+         if thread_id and thread_id != 1:
+             uid = db.topic_info(thread_id)
+             
+    if uid is None:
+        await message.reply("<tg-emoji emoji-id='6030347423199531951'>☝️</tg-emoji> Вы должны указать айди кого разбанить, или написать в нужный топик\n\n<code>/unban 12345678</code>", parse_mode='HTML')
+        return
+    
+    db.remove_ban(uid)
+    await message.reply(f"<tg-emoji emoji-id=5922712343011135025>🚫</tg-emoji> <code>{uid}</code> разбанен", parse_mode='HTML')
+    
 
 @adm_router.message(F.chat.id == CHAT_ID, IsChatAdmin(), ~F.from_user.is_bot)
 async def adm_reply(message: Message, bot: Bot):
