@@ -1,6 +1,7 @@
 from aiogram.filters import BaseFilter
 from aiogram import Bot
 from aiogram.types import Message
+from aiogram.exceptions import TelegramBadRequest
 from html import escape
 from config import OWNER_ID, CHAT_ID
 

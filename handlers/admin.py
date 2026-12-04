@@ -3,7 +3,7 @@ from aiogram.types import Message
 from aiogram.enums import ChatType
 from aiogram.filters import Command, CommandObject
 from aiogram.exceptions import TelegramBadRequest
-from utils import IsChatAdmin, IsStaff, is_staff
+from utils import IsStaff, is_staff
 import database as db
 from config import OWNER_ID, CHAT_ID
 
@@ -70,7 +70,7 @@ async def adm_unban(message: Message, bot: Bot, cmd: CommandObject):
     await message.reply(f"<tg-emoji emoji-id=5922712343011135025>🚫</tg-emoji> <code>{uid}</code> разбанен", parse_mode='HTML')
     
 
-@adm_router.message(F.chat.id == CHAT_ID, IsChatAdmin(), ~F.from_user.is_bot)
+@adm_router.message(F.chat.id == CHAT_ID, IsStaff(), ~F.from_user.is_bot)
 async def adm_reply(message: Message, bot: Bot):
     thread_id = message.message_thread_id
     if not thread_id or thread_id == 1:
