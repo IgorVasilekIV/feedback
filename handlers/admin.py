@@ -72,6 +72,8 @@ async def adm_unban(message: Message, bot: Bot, cmd: CommandObject):
 
 @adm_router.message(F.chat.id == CHAT_ID, IsStaff(), ~F.from_user.is_bot)
 async def adm_reply(message: Message, bot: Bot):
+    if message.text.startswith("."):
+        return
     thread_id = message.message_thread_id
     if not thread_id or thread_id == 1:
         return
